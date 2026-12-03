@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { connectDB } from '@/lib/db';
 import Listing from '@/models/Listing';
-
-export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+import { listingMatch } from '@/lib/filters';
+export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await ctx.params;
 
@@ -13,7 +13,9 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
 
     await connectDB();
 
-    const items = await Listing.find({ building: id, status: 'active' }).sort({ price: 1 }).lean();
+    const items = await Listing.find({ ...listingMatch(req.nextUrl.searchParams), building: id })
+      .sort({ price: 1 })
+      .lean();
 
     return NextResponse.json(
       items.map(l => ({

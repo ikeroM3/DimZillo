@@ -1,17 +1,16 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { House, Zap, Plus, Bell } from 'lucide-react';
-
+import { Plus, Bell } from 'lucide-react';
+import HeaderSearch from './HeaderSearch';
 import { verifyToken } from '@/lib/auth';
 import { connectDB } from '@/lib/db';
 import User from '@/models/User';
-
+import { Suspense } from 'react';
 import HeaderNav from './HeaderNav';
 import UserMenu from './UserMenu';
 import css from './Header.module.css';
 
 type HeaderProps = {
-  /** 'minimal' — лише логотип (login/register), 'app' — повний хедер */
   variant?: 'minimal' | 'app';
 };
 
@@ -53,16 +52,9 @@ export default async function Header({ variant = 'app' }: HeaderProps) {
     <header className={css.wrap}>
       <div className={css.bar}>
         {logo}
-
-        <label className={css.search}>
-          <Zap size={16} className={css.searchIcon} />
-          <input
-            type="search"
-            className={css.searchInput}
-            placeholder="Спитай AI: «2-кімнатна до 15 000 ₴ біля парку»"
-            aria-label="Пошук з AI"
-          />
-        </label>
+        <Suspense fallback={<div className={css.search} />}>
+          <HeaderSearch />
+        </Suspense>
 
         <HeaderNav />
 

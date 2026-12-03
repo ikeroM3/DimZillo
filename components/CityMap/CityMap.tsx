@@ -14,6 +14,9 @@ import { getBuildings, getBuildingListings } from '@/lib/api';
 import { formatRange } from '@/lib/format';
 import type { BuildingSummary, ListingItem } from '@/types/map';
 
+import { useSearchParams } from 'next/navigation';
+import FiltersBar from './FiltersBar';
+
 import ListingsPanel from './ListingsPanel';
 import css from './CityMap.module.css';
 
@@ -69,7 +72,9 @@ export default function CityMap() {
   const mapRef = useRef<MapLibreMap | null>(null);
   const buildingsRef = useRef<BuildingSummary[]>([]);
   const pillsRef = useRef(new Map<string, HTMLElement>());
-
+  const query = useSearchParams().toString();
+  const queryRef = useRef(query);
+  const reloadRef = useRef<(() => Promise<void>) | null>(null);
   const [selected, setSelected] = useState<BuildingSummary | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
@@ -105,7 +110,7 @@ export default function CityMap() {
       m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 
       const reload = async () => {
-        const data = await getBuildings();
+        const data = await getBuildings(queryRef.current);
         if (cancelled) return;
         buildingsRef.current = data;
 
@@ -114,7 +119,6 @@ export default function CityMap() {
         pillsRef.current.clear();
 
         for (const b of data) {
-          // wrapper отримує transform від MapLibre, hover-ефекти на внутрішній кнопці
           const wrap = document.createElement('div');
           const pill = document.createElement('button');
           pill.type = 'button';
@@ -123,7 +127,7 @@ export default function CityMap() {
           pill.setAttribute('aria-label', `${b.address}: ${formatRange(b.minPrice, b.maxPrice)}`);
           pill.addEventListener('click', e => {
             e.stopPropagation();
-            setSelected(b);
+            setSelected(b); // ← повернули як було
           });
           wrap.appendChild(pill);
           pillsRef.current.set(b.id, pill);
@@ -134,7 +138,11 @@ export default function CityMap() {
               .addTo(m)
           );
         }
+
+        setSelected(prev => (prev ? (data.find(x => x.id === prev.id) ?? null) : null));
       };
+
+      reloadRef.current = reload;
 
       m.on('load', async () => {
         darkenBase(m);
@@ -238,7 +246,10 @@ export default function CityMap() {
       mapRef.current = null;
     };
   }, []);
-
+  useEffect(() => {
+    queryRef.current = query;
+    reloadRef.current?.();
+  }, [query]);
   /* ---------- вибір будинку: підсвітка, мітка, камера ---------- */
   useEffect(() => {
     pillsRef.current.forEach((el, id) => el.classList.toggle(css.pillActive, id === selected?.id));
@@ -307,20 +318,22 @@ export default function CityMap() {
     if (!selectedId) return;
     let cancelled = false;
 
-    getBuildingListings(selectedId)
+    getBuildingListings(selectedId, query)
       .then(items => !cancelled && setLoaded({ buildingId: selectedId, items, error: false }))
       .catch(() => !cancelled && setLoaded({ buildingId: selectedId, items: [], error: true }));
 
     return () => {
       cancelled = true;
     };
-  }, [selectedId]);
+  }, [selectedId, query]);
 
   const current = selected && loaded?.buildingId === selected.id ? loaded : null;
 
   return (
     <section className={css.wrap}>
       <div ref={containerRef} className={css.map} />
+
+      <FiltersBar />
 
       {selected && (
         <ListingsPanel

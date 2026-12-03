@@ -1,15 +1,18 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
+import { listingMatch, searchRegex } from '@/lib/filters';
 import Listing from '@/models/Listing';
 import '@/models/Building';
 
-// Усі будинки з оголошеннями + діапазон цін
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     await connectDB();
 
+    const sp = req.nextUrl.searchParams;
+    const regex = searchRegex(sp);
+
     const buildings = await Listing.aggregate([
-      { $match: { status: 'active' } },
+      { $match: listingMatch(sp) },
       {
         $group: {
           _id: '$building',
@@ -20,6 +23,8 @@ export async function GET() {
       },
       { $lookup: { from: 'buildings', localField: '_id', foreignField: '_id', as: 'b' } },
       { $unwind: '$b' },
+
+      ...(regex ? [{ $match: { 'b.address': { $regex: regex, $options: 'i' } } }] : []),
       {
         $project: {
           _id: 0,

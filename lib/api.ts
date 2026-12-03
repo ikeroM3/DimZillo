@@ -38,8 +38,13 @@ export const login = async (data: LoginRequest) => {
 export const logout = async () => {
   await nextServer.post('/auth/logout');
 };
-export const getBuildings = async () =>
-  (await nextServer.get<BuildingSummary[]>('/buildings')).data;
+export const getBuildings = async (query = '') =>
+  (await nextServer.get<BuildingSummary[]>('/buildings', { params: new URLSearchParams(query) }))
+    .data;
 
-export const getBuildingListings = async (id: string) =>
-  (await nextServer.get<ListingItem[]>(`/buildings/${id}/listings`)).data;
+export const getBuildingListings = async (id: string, query = '') =>
+  (
+    await nextServer.get<ListingItem[]>(`/buildings/${id}/listings`, {
+      params: new URLSearchParams(query),
+    })
+  ).data;
