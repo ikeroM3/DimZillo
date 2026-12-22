@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { Plus, Bell } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import HeaderSearch from './HeaderSearch';
 import { verifyToken } from '@/lib/auth';
 import { connectDB } from '@/lib/db';
@@ -59,11 +59,6 @@ export default async function Header({ variant = 'app' }: HeaderProps) {
         <HeaderNav />
 
         <div className={css.actions}>
-          <Link href="/add" className={css.addBtn}>
-            <Plus size={16} strokeWidth={2.5} />
-            <span>Додати</span>
-          </Link>
-
           <button type="button" className={css.bell} aria-label="Сповіщення">
             <Bell size={17} />
             <span className={css.bellDot} aria-hidden="true" />
