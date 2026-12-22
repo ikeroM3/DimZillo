@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <img src="./public/images/banner.png" alt="DimZillo: find your perfect home in Kyiv" width="100%" />
+</p>
 
-## Getting Started
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=000" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=fff" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=fff" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/MapLibre-GL-396CB2?logo=maplibre&logoColor=fff" alt="MapLibre GL" />
+</p>
 
-First, run the development server:
+**DimZillo** — інтерактивна 3D-карта нерухомості Києва. Обирайте будинок на карті, переглядайте квартири в ньому та порівнюйте ціни.
+
+## ✨ Можливості
+
+- 🏙️ 3D-карта з підсвіткою вибраного будинку та ціновими мітками
+- 🔎 Пошук за адресою, фільтри за кількістю кімнат і ціною
+- 📊 Аналітика: медіанні ціни за кімнатами та районами, оренда й продаж
+- 🔐 Реєстрація та вхід (JWT у httpOnly cookie, паролі хешуються bcrypt)
+- 📥 Імпорт оголошень з DOM.RIA через Apify
+
+## 🛠️ Технології
+
+| Частина | Стек |
+| --- | --- |
+| Фронтенд | Next.js (App Router), React, TypeScript, CSS Modules |
+| Карта | MapLibre GL, тайли OpenFreeMap |
+| Форми | Formik, Yup |
+| Бекенд | Next.js Route Handlers, MongoDB, Mongoose |
+| Авторизація | jose, bcryptjs |
+| Дані | Apify |
+
+## 🚀 Запуск
+
+Потрібні Node.js 20.19 або новіший та база MongoDB.
+
+```bash
+git clone <посилання-на-репозиторій>
+cd DimZillo
+npm install
+```
+
+Створіть файл `.env.local` у корені проєкту:
+
+```env
+MONGODB_URI=рядок_підключення_до_MongoDB
+JWT_SECRET=довгий_випадковий_рядок
+IMPORT_SECRET=секрет_для_імпорту
+APIFY_TOKEN=токен_Apify
+```
+
+Запустіть сервер розробки:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Відкрийте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📥 Імпорт оголошень
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+При запущеному сервері (PowerShell):
 
-## Learn More
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/import/domria `
+  -Headers @{ 'x-import-secret' = 'ВАШ_IMPORT_SECRET' }
+```
 
-To learn more about Next.js, take a look at the following resources:
+Без параметрів завантажується оренда квартир у Києві. У тілі запиту можна передати `urls` (сторінки пошуку) або `datasetId` (готовий датасет).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> ⚠️ Новий запуск актора Apify платний і може тривати кілька хвилин.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📁 Структура
 
-## Deploy on Vercel
+```
+app/           сторінки та API
+components/    UI-компоненти
+lib/           база даних, авторизація, фільтри, імпорт
+models/        моделі User, Building, Listing
+public/        іконки та зображення
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📜 Скрипти
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Команда | Дія |
+| --- | --- |
+| `npm run dev` | режим розробки |
+| `npm run build` | збірка |
+| `npm start` | запуск зібраного проєкту |
+| `npm run lint` | перевірка ESLint |
